@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06100c"/>
+      <stop offset=".55" stop-color="#0c2a22"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f4a2a"/>
+      <stop offset="1" stop-color="#062114"/>
+    </linearGradient>
+    <radialGradient id="flood" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".2" stop-color="#d9ffe6" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#20D957" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9fff0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#20D957" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1400" height="700" fill="url(#sky)"/>
+  <!-- stands -->
+  <path d="M0 330 Q700 230 1400 330 V420 H0Z" fill="#0b1712"/>
+  <g fill="#20D957" opacity=".18">
+    <rect x="80" y="318" width="1240" height="3"/>
+    <rect x="40" y="345" width="1320" height="3"/>
+    <rect x="0" y="372" width="1400" height="3"/>
+  </g>
+  <!-- pitch -->
+  <path d="M-100 700 L330 410 H1070 L1500 700Z" fill="url(#pitch)"/>
+  <g stroke="#e9fff0" stroke-opacity=".35" stroke-width="2.5" fill="none">
+    <path d="M330 410 H1070 L1500 700 H-100Z"/>
+    <path d="M700 410 V700"/>
+    <ellipse cx="700" cy="520" rx="130" ry="44"/>
+    <path d="M470 410 L420 470 H600 L615 410"/>
+    <path d="M930 410 L980 470 H800 L785 410"/>
+  </g>
+  <g fill="#ffffff" opacity=".06">
+    <path d="M330 410 L380 410 L-20 700 L-100 700Z"/>
+    <path d="M520 410 L570 410 L300 700 L200 700Z"/>
+    <path d="M880 410 L930 410 L1200 700 L1100 700Z"/>
+  </g>
+  <!-- floodlights -->
+  <path d="M1170 60 L1320 60 L900 700 L640 700Z" fill="url(#ray)"/>
+  <path d="M80 60 L230 60 L760 700 L500 700Z" fill="url(#ray)"/>
+  <circle cx="1245" cy="70" r="120" fill="url(#flood)"/>
+  <circle cx="155" cy="70" r="120" fill="url(#flood)"/>
+  <g fill="#f4fff7">
+    <rect x="1195" y="50" width="100" height="36" rx="6" opacity=".9"/>
+    <rect x="105" y="50" width="100" height="36" rx="6" opacity=".9"/>
+  </g>
+  <!-- ball trail -->
+  <path d="M520 560 Q760 380 1010 300" stroke="#20D957" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".7" fill="none"/>
+  <circle cx="1018" cy="296" r="12" fill="#ffffff"/>
+  <circle cx="1018" cy="296" r="26" fill="#20D957" opacity=".25"/>
+</svg>
