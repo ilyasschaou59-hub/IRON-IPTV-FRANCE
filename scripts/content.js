@@ -10,6 +10,8 @@ const months = plans.map((p) => p.months);
 const recommendedPlan = plans.find((p) => p.recommended);
 const cheapestPerMonth = [...plans].sort((x, y) => x.price / x.months - y.price / y.months)[0];
 const waDisplay = site.contact.whatsappDisplay || `+${site.contact.whatsappNumber}`;
+// « environ » quand le prix mensuel est arrondi (ex. 70 € / 18 mois ≈ 3,89 €)
+const approx = (p) => ((p.price * 100) % p.months ? "environ " : "");
 
 // Les réponses liées aux modalités commerciales s’appuient sur site.config.js :
 // tant qu’une information n’est pas renseignée, la réponse renvoie vers le contact
@@ -569,6 +571,287 @@ export const articles = [
       {
         question: "Que faire si l’installation ne fonctionne pas ?",
         answer: "Vérifiez votre connexion et les mises à jour, puis écrivez-nous sur WhatsApp en décrivant votre appareil et le problème rencontré.",
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Articles génériques (mots-clés Semrush « meilleure iptv france » et « france iptv »).
+  // Pas de classement, de test, d’avis ni de garantie ; aucune application tierce ;
+  // aucune information non renseignée dans site.config.js (paiement, délai,
+  // remboursement, essai, nombre de chaînes, 4K). Prix calculés depuis `plans`.
+  // ---------------------------------------------------------------------------
+  {
+    slug: "meilleure-iptv-france",
+    autoRelated: false, // n’apparaît pas dans les blocs « Articles similaires » des anciens articles
+    title: "Meilleure IPTV en France : les critères qui comptent vraiment",
+    seoTitle: "Meilleure IPTV France : les critères pour bien choisir",
+    description:
+      "Meilleure IPTV en France : stabilité, compatibilité, conditions, prix au mois, assistance. Les critères concrets pour comparer, sans classement ni faux avis.",
+    category: "Conseils",
+    readTime: "7 min",
+    published: "2026-12-07",
+    extraLinks: ["iptv-france", "guide-iron-iptv-france"],
+    sections: [
+      {
+        heading: "Pourquoi les classements « meilleur IPTV » ne suffisent pas",
+        paragraphs: [
+          "Transparence d’abord : cet article est publié par IRON IPTV FRANCE. Ce n’est ni un comparatif indépendant ni un classement. Nous n’avons pas testé d’autres services et ne publions ni note, ni palmarès, ni avis : nous proposons des critères que vous pouvez appliquer à n’importe quelle offre, y compris la nôtre.",
+          "Les recherches « meilleur IPTV France », « meilleurs IPTV France » ou « meilleures IPTV France » mènent souvent vers des listes classées. Avant de vous y fier, regardez qui les publie, sur quels critères repose le classement et si l’auteur a un intérêt commercial dans les offres citées. Un classement sans méthode explicite ne vous apprend pas grand-chose.",
+          "Surtout, la « meilleure » IPTV n’est pas la même pour tout le monde : elle dépend de vos appareils, de votre connexion, de la durée qui vous convient et de votre budget. Les critères ci-dessous vous aident à faire ce tri vous-même.",
+        ],
+      },
+      {
+        heading: "Les critères qui comptent vraiment",
+        paragraphs: ["Voici sept points à examiner, quel que soit le service envisagé."],
+        subsections: [
+          {
+            heading: "La stabilité de la lecture",
+            paragraphs: [
+              "Un service se juge d’abord à l’usage : une image qui se fige ou se dégrade souvent gâche l’expérience. Cette stabilité ne dépend pas que du service, mais aussi de votre installation : réseau domestique, appareil, distance à la box.",
+              "L’article [Améliorer la stabilité du streaming en Wi-Fi](/blog/ameliorer-stabilite-streaming-wifi/) aide à vérifier votre côté, et [Le streaming adaptatif expliqué simplement](/blog/streaming-adaptatif-explication/) montre pourquoi la qualité peut varier selon la connexion.",
+            ],
+          },
+          {
+            heading: "La compatibilité avec vos appareils",
+            paragraphs: [
+              "Vérifiez que l’offre fonctionne sur les écrans que vous utilisez réellement : téléviseur connecté, box, smartphone, tablette ou ordinateur. La compatibilité dépend souvent du modèle et de la version du système : mieux vaut la faire confirmer avant de payer. Pour choisir l’équipement lui-même : [Choisir un appareil de streaming pour le salon](/blog/choisir-appareil-streaming-salon/).",
+            ],
+          },
+          {
+            heading: "Un fournisseur identifiable",
+            paragraphs: [
+              "Avant de payer, cherchez à savoir qui se trouve derrière l’offre : un nom commercial, des pages d’information accessibles, un moyen de contact qui répond. Plus le fournisseur est clairement identifié, plus il est simple de poser vos questions et de faire valoir vos demandes.",
+            ],
+          },
+          {
+            heading: "Des conditions écrites et accessibles",
+            paragraphs: [
+              "Les règles du service doivent pouvoir être lues avant l’achat : durée, prix, ce qui est inclus, conditions de résiliation ou de remboursement. Méfiez-vous d’une offre dont les conditions ne sont communiquées qu’après le paiement. Sur ce site, elles figurent dans les [conditions générales de vente](/conditions-generales/).",
+            ],
+          },
+          {
+            heading: "Le prix ramené au mois",
+            paragraphs: [
+              "Un prix total ne se compare pas directement d’une durée à l’autre. Divisez-le par le nombre de mois pour obtenir un coût mensuel, puis regardez ce qui est inclus pour ce prix. Une formule longue revient souvent moins cher au mois, mais elle vous engage plus longtemps : à vous de trouver le bon équilibre.",
+            ],
+          },
+          {
+            heading: "Une assistance joignable",
+            paragraphs: [
+              "Une question d’installation ou un souci de lecture arrive tôt ou tard. Regardez par quel canal l’assistance se contacte, dans quelle langue, et quelles informations vous pourrez lui transmettre. Un canal unique mais clairement indiqué vaut mieux que plusieurs adresses qui ne répondent pas.",
+            ],
+          },
+          {
+            heading: "Le cadre des droits",
+            paragraphs: [
+              "Un service de diffusion doit disposer des droits sur les contenus qu’il propose. Ce point ne se devine pas à la lecture d’une publicité : il se vérifie. Le guide [Vérifier les droits d’un service de streaming avant de s’abonner](/blog/verifier-droits-service-streaming/) liste les questions à se poser.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "IPTV « premium » : ce que le mot devrait garantir",
+        paragraphs: ["Le terme « premium » revient dans de nombreuses offres, et dans les recherches « IPTV France premium ». Il mérite qu’on s’y arrête."],
+        subsections: [
+          {
+            heading: "Un argument marketing avant tout",
+            paragraphs: ["« Premium » n’est ni un label ni une norme : chaque service l’emploie comme il l’entend. Le mot seul ne dit rien de ce que vous recevrez réellement."],
+          },
+          {
+            heading: "Ce qui se mesure vraiment",
+            paragraphs: [
+              "Regardez plutôt des éléments vérifiables : une qualité d’image adaptée à votre connexion, une lecture stable, une assistance joignable et des conditions claires. La qualité affichée dépend aussi de votre débit et de votre appareil : [Débit Internet et qualité vidéo](/blog/debit-internet-qualite-video/) explique ce lien.",
+            ],
+          },
+          {
+            heading: "Ce que « premium » ne garantit pas",
+            paragraphs: [
+              "Une offre présentée comme premium ne garantit pas, à elle seule, une image parfaite chez vous, une compatibilité avec tous vos appareils ni un cadre de droits vérifié. Ces points restent à contrôler, comme pour n’importe quel service.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Appliquer ces critères à IRON IPTV FRANCE",
+        paragraphs: [
+          "Voici, sans enjoliver, ce que ce site indique sur notre service. À vous de le confronter aux critères ci-dessus.",
+          `Formules : ${plans.length} durées, avec le même service pour chacune. ${plans
+            .map((p) => `${p.months} mois : ${fmtPrice(p.price)} €, soit ${approx(p)}${perMonth(p)} € par mois`)
+            .join(" ; ")}.${
+            recommendedPlan
+              ? ` La formule ${recommendedPlan.months} mois est celle que nous recommandons${recommendedPlan === cheapestPerMonth ? " : c’est aussi celle dont le prix mensuel est le plus bas" : ""}.`
+              : ""
+          }`,
+          "Appareils : Smart TV, box Android, smartphone, tablette et ordinateur, la compatibilité exacte dépendant du modèle. La qualité s’adapte à votre connexion. Un guide d’installation pas à pas et une assistance en français accompagnent l’abonnement.",
+          `Contact : uniquement sur WhatsApp, au ${waDisplay}. C’est là que vous pouvez faire confirmer la compatibilité de votre appareil et obtenir les modalités de commande avant de payer. Pour le détail du service, lisez le [guide IRON IPTV FRANCE](/blog/guide-iron-iptv-france/) ; pour comparer les formules, rendez-vous sur la [page Abonnements](/abonnements/).`,
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Existe-t-il un classement officiel des meilleures IPTV en France ?",
+        answer:
+          "Cet article n’en propose pas et ne s’appuie sur aucun classement. Si vous en consultez un, vérifiez qui le publie, selon quels critères, et si l’auteur a un intérêt dans les offres citées.",
+      },
+      {
+        question: "Cet article est-il un comparatif indépendant ?",
+        answer:
+          "Non. Il est publié par IRON IPTV FRANCE. Il ne compare pas de services entre eux : il propose des critères applicables à toute offre, y compris la nôtre.",
+      },
+      {
+        question: "Une IPTV « premium » est-elle forcément meilleure ?",
+        answer:
+          "Non. « Premium » est un terme commercial sans définition commune. Fiez-vous plutôt à des critères vérifiables : stabilité, compatibilité, conditions écrites et assistance.",
+      },
+      {
+        question: "Faut-il choisir la formule la plus longue ?",
+        answer: `Pas forcément. Chez IRON IPTV FRANCE, la formule ${cheapestPerMonth.months} mois offre le prix mensuel le plus bas (${approx(cheapestPerMonth)}${perMonth(cheapestPerMonth)} € par mois)${
+          cheapestPerMonth === recommendedPlan ? " et c’est celle que nous recommandons" : ""
+        }. Une durée plus courte, à partir de ${Math.min(...months)} mois, permet de commencer avec un engagement réduit. Comparez les formules sur la [page Abonnements](/abonnements/).`,
+      },
+      {
+        question: "Comment poser une question avant de souscrire ?",
+        answer: `Sur WhatsApp, au ${waDisplay}, depuis la [page Contact](/contact/) ou le bouton WhatsApp présent sur chaque page. Précisez votre appareil pour obtenir une réponse adaptée.`,
+      },
+    ],
+  },
+  {
+    slug: "iptv-france",
+    autoRelated: false, // n’apparaît pas dans les blocs « Articles similaires » des anciens articles
+    title: "IPTV en France : comment ça marche et ce qu’il faut savoir",
+    seoTitle: "IPTV en France : fonctionnement, appareils et vigilance",
+    description:
+      "IPTV en France : fonctionnement de la télévision par Internet, appareils compatibles (Smart TV, box, mobile, PC), connexion à prévoir et points de vigilance.",
+    category: "Technologie",
+    readTime: "6 min",
+    published: "2026-12-07",
+    extraLinks: ["meilleure-iptv-france", "guide-iron-iptv-france", "application-iron-iptv"],
+    sections: [
+      {
+        heading: "L’IPTV, qu’est-ce que c’est ?",
+        paragraphs: [
+          "IPTV signifie « Internet Protocol Television » : la télévision transmise sous forme de données sur un réseau IP, le même type de réseau que celui d’Internet. Le terme désigne une technologie, pas un service ni une marque : de nombreuses offres très différentes s’appuient sur elle.",
+        ],
+        subsections: [
+          {
+            heading: "Une diffusion sur un réseau IP",
+            paragraphs: [
+              "Au lieu de passer par une antenne ou une parabole, l’image et le son sont découpés en paquets de données, transmis sur le réseau puis reconstitués par l’appareil qui les affiche. Selon les services, ce réseau peut être géré par un opérateur ou correspondre à l’Internet public.",
+            ],
+          },
+          {
+            heading: "Direct et contenus à la demande",
+            paragraphs: [
+              "Selon les offres, la technologie permet de recevoir des programmes en direct comme des contenus à la demande, lancés au moment choisi. Pour comprendre ce qui se passe entre la source et votre écran lors d’un direct, lisez [Comprendre la diffusion en streaming en direct](/blog/comprendre-diffusion-streaming-en-direct/).",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Comment ça fonctionne, étape par étape",
+        paragraphs: ["Trois maillons interviennent entre le programme et votre écran."],
+        subsections: [
+          {
+            heading: "1. Le fournisseur diffuse les flux",
+            paragraphs: ["Le service prépare les programmes sous forme de flux vidéo et les met à disposition de ses abonnés. C’est lui qui détermine les contenus proposés et les conditions d’accès."],
+          },
+          {
+            heading: "2. Votre connexion les achemine",
+            paragraphs: [
+              "Les flux transitent ensuite jusqu’à votre domicile. Le débit, et surtout la stabilité de votre connexion, influencent directement la qualité d’image : voir [Débit Internet et qualité vidéo](/blog/debit-internet-qualite-video/). Beaucoup de lecteurs ajustent la qualité en temps réel selon le débit disponible ; [Le streaming adaptatif expliqué simplement](/blog/streaming-adaptatif-explication/) détaille ce mécanisme.",
+            ],
+          },
+          {
+            heading: "3. Un lecteur multimédia les affiche",
+            paragraphs: [
+              "Enfin, une application compatible, autrement dit un lecteur multimédia, décode les flux et les affiche à l’écran. Son rôle et les critères pour le choisir sont expliqués dans [Lecteur multimédia : rôles et critères de choix](/blog/lecteur-multimedia-roles-et-criteres/).",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Les appareils compatibles",
+        paragraphs: [
+          "L’IPTV ne demande pas d’équipement spécifique : la plupart des écrans récents peuvent l’afficher, à condition de disposer d’une application compatible. La compatibilité exacte dépend toujours du modèle et de la version de son système.",
+        ],
+        subsections: [
+          {
+            heading: "Smart TV",
+            paragraphs: [
+              "Un téléviseur connecté peut accueillir directement une application compatible, sans boîtier supplémentaire. Gardez son système à jour : c’est utile pour la compatibilité comme pour la sécurité. Voir [Pourquoi mettre à jour son téléviseur et ses applications](/blog/mettre-a-jour-tv-et-applications/).",
+            ],
+          },
+          {
+            heading: "Box et boîtiers branchés au téléviseur",
+            paragraphs: [
+              "Un boîtier relié en HDMI donne accès aux applications sur un téléviseur qui n’est pas connecté, ou élargit le choix d’applications disponibles. Pour comparer les options : [Choisir un appareil de streaming pour le salon](/blog/choisir-appareil-streaming-salon/).",
+            ],
+          },
+          {
+            heading: "Smartphone, tablette et ordinateur",
+            paragraphs: ["Ces appareils conviennent bien à un usage d’appoint ou en déplacement : une application compatible suffit, et la lecture se fait en Wi-Fi ou sur le réseau mobile, selon votre forfait."],
+          },
+        ],
+      },
+      {
+        heading: "Quelle connexion prévoir ?",
+        paragraphs: [
+          "Plus que le débit maximal, c’est la stabilité de la connexion qui compte. Un câble Ethernet reste la solution la plus régulière pour un téléviseur ou une box ; en Wi-Fi, la distance au routeur, les murs et le nombre d’appareils connectés peuvent provoquer des coupures.",
+          "Si l’image se fige régulièrement, commencez par vérifier votre réseau domestique : [Améliorer la stabilité du streaming en Wi-Fi](/blog/ameliorer-stabilite-streaming-wifi/) propose des réglages simples.",
+        ],
+      },
+      {
+        heading: "Les points de vigilance",
+        paragraphs: ["Quelques vérifications avant de vous abonner à un service, quel qu’il soit."],
+        subsections: [
+          {
+            heading: "Savoir qui fournit le service et avec quels droits",
+            paragraphs: [
+              "Parce que l’IPTV n’est qu’une technologie, elle est utilisée par des services très différents. Avant de vous abonner, cherchez à savoir qui fournit l’offre et si elle dispose des droits sur les contenus proposés. Le guide [Vérifier les droits d’un service de streaming avant de s’abonner](/blog/verifier-droits-service-streaming/) liste les points à contrôler.",
+            ],
+          },
+          {
+            heading: "Protéger vos appareils et vos données",
+            paragraphs: [
+              "Installez vos applications depuis la boutique officielle de votre appareil et évitez les fichiers de source inconnue. Ne communiquez jamais de mot de passe ou de code bancaire par message. Pour aller plus loin : [Protéger sa vie privée sur les appareils connectés](/blog/proteger-vie-privee-appareils-connectes/).",
+            ],
+          },
+          {
+            heading: "Lire les conditions avant de payer",
+            paragraphs: [
+              "Prix, durée, contenu de l’offre, conditions de résiliation ou de remboursement : ces informations doivent être consultables avant tout paiement. Si elles restent floues, posez vos questions avant de vous engager. Pour comparer plusieurs offres, l’article [Meilleure IPTV en France : les critères qui comptent vraiment](/blog/meilleure-iptv-france/) propose une grille de lecture.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Et IRON IPTV FRANCE ?",
+        paragraphs: [
+          `IRON IPTV FRANCE est le service présenté sur ce site. Il s’utilise sur Smart TV, box Android, smartphone, tablette et ordinateur, avec une application compatible, et se décline en ${plans.length} formules de ${Math.min(...months)} à ${Math.max(...months)} mois, à partir de ${fmtPrice(Math.min(...plans.map((p) => p.price)))} €. Toutes les formules sont présentées sur la [page Abonnements](/abonnements/).`,
+          "Ce site ne propose aucune application à télécharger : les instructions d’installation et de configuration sont envoyées sur WhatsApp. Pour en savoir plus, lisez [Application IRON IPTV : comment installer le service](/blog/application-iron-iptv/) et le [guide IRON IPTV FRANCE](/blog/guide-iron-iptv-france/). Les réponses aux questions courantes se trouvent dans la [FAQ](/faq/).",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "L’IPTV est-elle légale en France ?",
+        answer:
+          "L’IPTV est une technologie de diffusion : ce n’est pas elle qui rend un service légal ou non. Ce qui compte, ce sont les droits dont dispose le service sur les contenus qu’il propose. Pour savoir quoi vérifier, consultez [Vérifier les droits d’un service de streaming avant de s’abonner](/blog/verifier-droits-service-streaming/).",
+      },
+      {
+        question: "Faut-il une Smart TV pour utiliser l’IPTV ?",
+        answer: "Non. Une box ou un boîtier branché au téléviseur, un ordinateur, une tablette ou un smartphone peuvent aussi convenir, avec une application compatible.",
+      },
+      {
+        question: "Quelle différence avec la télévision de ma box Internet ?",
+        answer:
+          "Les deux reposent sur une diffusion par réseau IP. La différence peut tenir au réseau utilisé : certains services passent par un réseau géré par l’opérateur Internet, d’autres par l’Internet public. Les équipements nécessaires, les conditions d’accès et les contenus proposés varient d’un service à l’autre.",
+      },
+      {
+        question: "Comment installer un service IPTV ?",
+        answer:
+          "Avec une application compatible avec votre appareil, configurée à l’aide des informations fournies par le service. Pour IRON IPTV FRANCE, les instructions d’installation et de configuration vous sont envoyées sur WhatsApp : voir [Application IRON IPTV : comment installer le service](/blog/application-iron-iptv/).",
       },
     ],
   },
