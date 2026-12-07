@@ -570,36 +570,62 @@ function blogPage() {
 const anchor = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 function relatedArticles(article, n = 3) {
-  const same = articles.filter((a) => a.slug !== article.slug && a.category === article.category);
-  const others = articles.filter((a) => a.slug !== article.slug && a.category !== article.category);
+  // Les articles marqués autoRelated: false ne sont proposés ailleurs que via extraLinks.
+  const pool = articles.filter((a) => a.slug !== article.slug && a.autoRelated !== false);
+  const same = pool.filter((a) => a.category === article.category);
+  const others = pool.filter((a) => a.category !== article.category);
   const idx = articles.indexOf(article);
   others.sort((a, b) => ((articles.indexOf(a) - idx + articles.length) % articles.length) - ((articles.indexOf(b) - idx + articles.length) % articles.length));
   return [...same, ...others].slice(0, n);
 }
 
+// Texte d’article : échappé, puis seuls les liens internes écrits [texte](/chemin/) deviennent des liens.
+const rich = (text) => esc(text).replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+const paragraphsHtml = (items = []) => items.map((p) => `<p>${rich(p)}</p>`).join("");
+// Date réelle de publication de l’article (champ `published`), à défaut celle des premiers articles.
+const publishedOf = (article) => article.published || PUBLISHED;
+
 function articlePage(article) {
   const route = `/blog/${article.slug}/`;
   const related = relatedArticles(article);
   const crumbs = [["Accueil", "/"], ["Blog", "/blog/"], [article.title, route]];
+  const published = publishedOf(article);
   const sections = article.sections
-    .map((s) => `<h2 id="${anchor(s.heading)}">${esc(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}`)
+    .map(
+      (s) =>
+        `<h2 id="${anchor(s.heading)}">${esc(s.heading)}</h2>${paragraphsHtml(s.paragraphs)}${(s.subsections || [])
+          .map((sub) => `<h3>${esc(sub.heading)}</h3>${paragraphsHtml(sub.paragraphs)}`)
+          .join("")}`,
+    )
     .join("");
+  // FAQ de l’article : affichée en accordéon (même style que la page FAQ), sans balisage
+  // FAQPage, réservé à la page /faq/.
+  const faqHtml = article.faq?.length
+    ? `<h2 id="questions-frequentes">Questions fréquentes</h2><div class="faq-list article-faq">${article.faq
+        .map((f, i) => `<details class="faq-item"${i === 0 ? " open" : ""}><summary>${esc(f.question)}</summary><div class="faq-answer"><p>${rich(f.answer)}</p></div></details>`)
+        .join("")}</div>`
+    : "";
+  // Liens « Pour aller plus loin » : articles complémentaires choisis (extraLinks), puis articles proches
+  const furtherLinks = [
+    ...(article.extraLinks || []).map((slug) => articles.find((a) => a.slug === slug) ?? (() => { throw new Error(`extraLinks : article inconnu « ${slug} » (${article.slug})`); })()),
+    ...related,
+  ].filter((a, i, all) => all.indexOf(a) === i);
   const body = `${pageHero(`${esc(article.category)} · ${esc(article.readTime)} de lecture`, esc(article.title), esc(article.description), crumbs)}
   <section class="content-section"><div class="container article-layout">
     <article class="article-content">
       <figure class="article-cover"><img src="${coverPath(article)}" width="1200" height="630" alt="Illustration de l’article : ${esc(article.title)}"></figure>
-      <p class="legal-updated">Publié le <time datetime="${PUBLISHED}">${frDate(PUBLISHED)}</time> par l’équipe ${esc(site.name)}</p>
+      <p class="legal-updated">Publié le <time datetime="${published}">${frDate(published)}</time> par l’équipe ${esc(site.name)}</p>
       <p>${esc(article.description)}</p>
-      ${sections}
+      ${sections}${faqHtml}
       <h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
       <ul>
-        ${related.map((r) => `<li><a href="/blog/${r.slug}/">${esc(r.title)}</a></li>`).join("")}
+        ${furtherLinks.map((r) => `<li><a href="/blog/${r.slug}/">${esc(r.title)}</a></li>`).join("")}
         <li><a href="/faq/">Consultez notre FAQ</a> sur la compatibilité, l’installation et la connexion Internet.</li>
       </ul>
       <p class="article-info">Article d’information générale. Les menus et réglages peuvent varier selon le fabricant, le modèle et la version du logiciel : référez-vous à la documentation officielle de votre appareil.</p>
     </article>
     <aside class="article-aside">
-      <nav class="aside-card" aria-label="Sommaire de l’article"><h2>Sommaire</h2><ol>${article.sections.map((s) => `<li><a href="#${anchor(s.heading)}">${esc(s.heading)}</a></li>`).join("")}<li><a href="#pour-aller-plus-loin">Pour aller plus loin</a></li></ol></nav>
+      <nav class="aside-card" aria-label="Sommaire de l’article"><h2>Sommaire</h2><ol>${article.sections.map((s) => `<li><a href="#${anchor(s.heading)}">${esc(s.heading)}</a></li>`).join("")}${faqHtml ? `<li><a href="#questions-frequentes">Questions fréquentes</a></li>` : ""}<li><a href="#pour-aller-plus-loin">Pour aller plus loin</a></li></ol></nav>
       <div class="aside-card aside-cta"><h2>Abonnements ${esc(site.name)}</h2><p>Formules de 3 à 18 mois, dès ${fmtPrice(Math.min(...plans.map((p) => p.price)))} €. Compatible avec tous vos écrans.</p><a class="button button-small button-block" href="/abonnements/#offres">Voir les offres ${icons.arrow}</a></div>
     </aside>
   </div></section>
@@ -621,8 +647,8 @@ function articlePage(article) {
         headline: article.title,
         description: article.description,
         image: abs(`/assets/og/${article.slug}.png`),
-        datePublished: PUBLISHED,
-        dateModified: PUBLISHED,
+        datePublished: published,
+        dateModified: published,
         inLanguage: "fr-FR",
         articleSection: article.category,
         mainEntityOfPage: abs(route),
@@ -829,7 +855,7 @@ await writeFile(
   path.join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(({ route, priority }) => `  <url><loc>${esc(abs(route))}</loc><lastmod>${route.startsWith("/blog/") && route !== "/blog/" ? PUBLISHED : BUILD_DATE}</lastmod><priority>${priority}</priority></url>`).join("\n")}
+${pages.map(({ route, priority }) => `  <url><loc>${esc(abs(route))}</loc><lastmod>${route.startsWith("/blog/") && route !== "/blog/" ? publishedOf(articles.find((a) => route === `/blog/${a.slug}/`)) : BUILD_DATE}</lastmod><priority>${priority}</priority></url>`).join("\n")}
 </urlset>
 `,
   "utf8",

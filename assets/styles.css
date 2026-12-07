@@ -412,6 +412,8 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .article-cover { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); margin-bottom: 44px; }
 .article-content { font-size: 1.08rem; color: #d4dcd8; }
 .article-content h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); color: #fff; margin-top: 1.8em; }
+.article-content h3 { color: #fff; margin-top: 1.4em; }
+.article-content .article-faq { margin-top: 22px; }
 
 .article-content a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
 .article-aside { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 20px; }

@@ -8,6 +8,8 @@ const motifs = {
   Réseau: '<path d="M8 24a32 32 0 0144 0M15 32a22 22 0 0130 0M22 40a12 12 0 0116 0" stroke="#20D957" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="47" r="3.5" fill="#20D957"/>',
   Accessibilité: '<rect x="6" y="12" width="48" height="36" rx="4" stroke="#20D957" stroke-width="3" fill="none"/><path d="M14 36h14M32 36h14M14 28h22" stroke="#20D957" stroke-width="3" stroke-linecap="round"/>',
   Confidentialité: '<rect x="14" y="26" width="32" height="24" rx="4" stroke="#20D957" stroke-width="3" fill="none"/><path d="M20 26v-6a10 10 0 0120 0v6" stroke="#20D957" stroke-width="3" fill="none"/><circle cx="30" cy="38" r="3" fill="#20D957"/>',
+  Guide: '<rect x="12" y="8" width="36" height="44" rx="4" stroke="#20D957" stroke-width="3" fill="none"/><path d="M20 20h20M20 29h20M20 38h12" stroke="#20D957" stroke-width="3" stroke-linecap="round"/>',
+  Installation: '<path d="M30 8v26M20 25l10 10 10-10" stroke="#20D957" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 36v10a4 4 0 004 4h32a4 4 0 004-4V36" stroke="#20D957" stroke-width="3" fill="none" stroke-linecap="round"/>',
   Conseils: '<path d="M30 6l20 8v14c0 12-8 22-20 26C18 50 10 40 10 28V14z" stroke="#20D957" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M21 29l6 6 12-12" stroke="#20D957" stroke-width="3" fill="none" stroke-linecap="round"/>',
 };
 

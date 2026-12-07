@@ -1,7 +1,15 @@
-import { site } from "../site.config.js";
+import { site, plans } from "../site.config.js";
 
 const b = site.business;
 const list = (items) => items.join(", ").replace(/, ([^,]*)$/, " et $1");
+
+// Prix et durées lus dans site.config.js (jamais recopiés à la main dans les articles)
+const fmtPrice = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace(".", ","));
+const perMonth = (p) => (p.price / p.months).toFixed(2).replace(".", ",");
+const months = plans.map((p) => p.months);
+const recommendedPlan = plans.find((p) => p.recommended);
+const cheapestPerMonth = [...plans].sort((x, y) => x.price / x.months - y.price / y.months)[0];
+const waDisplay = site.contact.whatsappDisplay || `+${site.contact.whatsappNumber}`;
 
 // Les réponses liées aux modalités commerciales s’appuient sur site.config.js :
 // tant qu’une information n’est pas renseignée, la réponse renvoie vers le contact
@@ -79,6 +87,7 @@ export const articles = [
   },
   {
     slug: "choisir-appareil-streaming-salon",
+    extraLinks: ["guide-iron-iptv-france", "application-iron-iptv"], // liens « Pour aller plus loin » ajoutés, texte inchangé
     title: "Choisir un appareil de streaming pour le salon",
     description:
       "Téléviseur connecté, boîtier multimédia ou console : les critères pratiques pour choisir un appareil adapté à son installation.",
@@ -109,6 +118,7 @@ export const articles = [
   },
   {
     slug: "lecteur-multimedia-roles-et-criteres",
+    extraLinks: ["application-iron-iptv"], // liens « Pour aller plus loin » ajoutés, texte inchangé
     title: "Lecteur multimédia : rôles et critères de choix",
     description:
       "À quoi sert un lecteur multimédia et quels points vérifier avant de choisir une application pour lire ses contenus.",
@@ -289,6 +299,7 @@ export const articles = [
   },
   {
     slug: "verifier-droits-service-streaming",
+    extraLinks: ["guide-iron-iptv-france"], // liens « Pour aller plus loin » ajoutés, texte inchangé
     title: "Vérifier les droits d’un service de streaming avant de s’abonner",
     // Balise <title> uniquement (le titre complet dépasse 60 caractères) ; H1 et contenu inchangés
     seoTitle: "Streaming : vérifier les droits avant de s’abonner",
@@ -347,6 +358,217 @@ export const articles = [
         paragraphs: [
           "Si une application se comporte différemment, redémarrez l’appareil, vérifiez les paramètres concernés et consultez l’aide du fabricant. La compatibilité et la disponibilité des applications peuvent évoluer au fil des versions.",
         ],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Articles de marque (mots-clés Semrush « iron iptv pro » et « iron iptv apk »).
+  // N’y figurent que des informations déjà présentes sur le site : pas de moyens
+  // de paiement, de délai d’activation ni de conditions de remboursement.
+  // ---------------------------------------------------------------------------
+  {
+    slug: "guide-iron-iptv-france",
+    autoRelated: false, // proposé uniquement dans les articles choisis (extraLinks)
+    title: "IRON IPTV FRANCE : comprendre le service avant de s’abonner",
+    seoTitle: "IRON IPTV FRANCE : guide du service et des formules",
+    description: `Découvrez IRON IPTV FRANCE : formules de ${Math.min(...months)} à ${Math.max(...months)} mois, appareils compatibles, installation guidée et assistance en français sur WhatsApp.`,
+    category: "Guide",
+    readTime: "5 min",
+    published: "2026-12-07",
+    extraLinks: ["application-iron-iptv"],
+    sections: [
+      {
+        heading: "IRON IPTV FRANCE en bref",
+        paragraphs: [
+          `IRON IPTV FRANCE est le nom commercial du service présenté sur ce site. Il prend la forme d’un abonnement unique, proposé en ${plans.length} durées, que vous utilisez sur vos écrans habituels : Smart TV, box Android, smartphone, tablette ou ordinateur.`,
+          "Le fonctionnement repose sur trois éléments : une formule choisie sur la [page Abonnements](/abonnements/), un guide d’installation adapté à votre appareil et une assistance en français, joignable sur WhatsApp. Cet article rassemble ces informations au même endroit pour vous aider à décider en connaissance de cause.",
+        ],
+      },
+      {
+        heading: "« IRON IPTV Pro », « IRON TV » : de quoi parle-t-on ?",
+        paragraphs: [
+          "Dans les moteurs de recherche, le service est souvent cherché sous des formes variées : « iron iptv pro », « iptv iron tv », « iron tv iptv »… Ce sont des façons de formuler une recherche ; elles ne correspondent pas à des offres distinctes sur ce site.",
+          `Le nom commercial du service présenté ici est IRON IPTV FRANCE. Il n’existe pas de formule séparée appelée « Pro » : l’offre se décline uniquement en ${plans.length} durées, décrites ci-dessous, avec le même service pour chacune.`,
+          "D’autres services aux noms proches peuvent exister : nous ne pouvons rien affirmer à leur sujet. Pour être sûr d’échanger avec nous, passez par ce site et par le numéro WhatsApp indiqué sur la [page Contact](/contact/).",
+        ],
+      },
+      {
+        heading: "Les formules disponibles",
+        paragraphs: [
+          "Toutes les formules donnent accès au même service : seule la durée change. Les prix ci-dessous sont ceux affichés sur la [page Abonnements](/abonnements/), d’où vous pouvez commander directement.",
+        ],
+        subsections: plans.map((p) => ({
+          heading: `${p.months} mois : ${fmtPrice(p.price)} €`,
+          paragraphs: [
+            `${p.tagline}. Accès pendant ${p.months} mois pour ${fmtPrice(p.price)} €, soit ${perMonth(p)} € par mois.${
+              p === recommendedPlan && p === cheapestPerMonth ? " C’est la formule recommandée : celle dont le prix mensuel est le plus bas." : p === recommendedPlan ? " C’est la formule recommandée." : ""
+            }`,
+          ],
+        })),
+      },
+      {
+        heading: "Sur quels appareils l’utiliser ?",
+        paragraphs: [
+          "Le service s’utilise sur la plupart des écrans récents : Smart TV, box Android, smartphone, tablette et ordinateur. La compatibilité exacte dépend toutefois du modèle et de la version de son système.",
+          "Avant de commander, indiquez-nous votre appareil sur WhatsApp : nous vous confirmons la marche à suivre avant l’achat. Si vous hésitez encore sur l’équipement, l’article [Choisir un appareil de streaming pour le salon](/blog/choisir-appareil-streaming-salon/) détaille les critères utiles.",
+          "La connexion compte aussi : une connexion stable, idéalement par câble Ethernet ou avec un Wi-Fi proche de la box, améliore le confort de lecture. Pour aller plus loin : [Débit Internet et qualité vidéo](/blog/debit-internet-qualite-video/).",
+        ],
+      },
+      {
+        heading: "Commencer en trois étapes",
+        paragraphs: ["Le parcours est le même quelle que soit la formule choisie."],
+        subsections: [
+          {
+            heading: "1. Choisir votre formule",
+            paragraphs: [
+              "Sur la [page Abonnements](/abonnements/), le bouton « Commander » de chaque formule ouvre WhatsApp avec un message déjà rédigé, qui indique la durée et le prix choisis.",
+            ],
+          },
+          {
+            heading: "2. Échanger avec nous sur WhatsApp",
+            paragraphs: [
+              "Envoyez ce message en précisant votre appareil. WhatsApp est l’unique canal de contact direct du site : c’est là que se poursuit votre commande.",
+            ],
+          },
+          {
+            heading: "3. Recevoir vos informations et votre guide",
+            paragraphs: [
+              "Après confirmation de votre commande, vous recevez vos informations de connexion et le guide adapté à votre appareil. L’article [Application IRON IPTV : comment installer le service](/blog/application-iron-iptv/) explique comment se déroule cette étape.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Avant de souscrire",
+        paragraphs: [
+          "Prenez le temps de lire nos [conditions générales de vente](/conditions-generales/). Plus largement, vérifiez tout service avant de payer : le guide [Vérifier les droits d’un service de streaming avant de s’abonner](/blog/verifier-droits-service-streaming/) propose une liste de points à contrôler.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "IRON IPTV Pro est-il le nom du service ?",
+        answer: `Non. Le nom commercial du service est IRON IPTV FRANCE. « IRON IPTV Pro » est une formulation fréquente dans les recherches, mais il n’existe pas de formule « Pro » sur ce site : l’offre se compose de ${plans.length} durées, de ${Math.min(...months)} à ${Math.max(...months)} mois.`,
+      },
+      {
+        question: "Quelle formule choisir ?",
+        answer: `Le service est identique pour toutes les durées. La formule ${cheapestPerMonth.months} mois offre le prix mensuel le plus bas (${perMonth(cheapestPerMonth)} € par mois) ; les autres conviennent si vous préférez une durée plus courte ou plus longue. Comparez-les sur la [page Abonnements](/abonnements/).`,
+      },
+      {
+        question: "Comment savoir si mon appareil est compatible ?",
+        answer: "Écrivez-nous sur WhatsApp en indiquant le modèle de votre appareil avant de commander : nous vous confirmons la marche à suivre.",
+      },
+      {
+        question: "Comment contacter IRON IPTV FRANCE ?",
+        answer: `Uniquement sur WhatsApp, au ${waDisplay}, depuis la [page Contact](/contact/) ou le bouton WhatsApp présent sur chaque page du site.`,
+      },
+    ],
+  },
+  {
+    slug: "application-iron-iptv",
+    autoRelated: false, // proposé uniquement dans les articles choisis (extraLinks)
+    title: "Application IRON IPTV : comment installer le service",
+    seoTitle: "Application IRON IPTV : APK et installation",
+    description:
+      "IRON IPTV FRANCE s’utilise avec une application compatible. Lecteur multimédia, fichier APK, précautions et étapes : l’essentiel pour bien l’installer.",
+    category: "Installation",
+    readTime: "5 min",
+    published: "2026-12-07",
+    extraLinks: ["guide-iron-iptv-france"],
+    // Consigne : aucune application, marque ou lecteur externe nommé ; aucun APK officiel
+    // annoncé ; aucun lien de téléchargement ni code. Instructions communiquées sur WhatsApp.
+    sections: [
+      {
+        heading: "Application, lecteur, APK : de quoi parle-t-on ?",
+        paragraphs: [
+          "Quand on cherche « iron iptv apk » ou « application iron iptv », on veut généralement savoir quoi installer pour utiliser le service. Trois notions se croisent, et les distinguer évite bien des erreurs.",
+        ],
+        subsections: [
+          {
+            heading: "Le lecteur multimédia",
+            paragraphs: [
+              "IRON IPTV FRANCE s’utilise avec une application compatible installée sur votre appareil : un lecteur multimédia. C’est lui qui affiche l’image et le son une fois configuré avec vos informations de connexion. Pour comprendre son rôle, consultez [Lecteur multimédia : rôles et critères de choix](/blog/lecteur-multimedia-roles-et-criteres/).",
+            ],
+          },
+          {
+            heading: "Le fichier APK",
+            paragraphs: [
+              "Un APK est un format de fichier d’installation d’applications, utilisé par de nombreux boîtiers, téléphones et tablettes. Quand vous installez une application depuis la boutique officielle de votre appareil, ce fichier est téléchargé et vérifié automatiquement. Installer un APK « à la main », obtenu ailleurs, revient à se passer de ces vérifications.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Existe-t-il une application IRON IPTV à télécharger ?",
+        paragraphs: [
+          "Ce site ne propose aucun fichier APK ni aucune application à télécharger. Le service s’utilise avec une application compatible avec votre appareil, et les instructions d’installation et de configuration vous sont communiquées sur WhatsApp.",
+          "Si vous trouvez ailleurs un fichier présenté comme « l’application IRON IPTV », soyez prudent : il ne provient pas de ce site. Dans le doute, écrivez-nous avant d’installer quoi que ce soit.",
+        ],
+      },
+      {
+        heading: "Installer une application en toute sécurité",
+        paragraphs: [
+          "Privilégiez la boutique officielle de votre appareil : les applications y sont contrôlées et mises à jour plus simplement. Lisez les autorisations demandées et méfiez-vous d’une application qui réclame des accès sans rapport avec la lecture vidéo.",
+          "Évitez les fichiers d’installation provenant de sites inconnus, de forums ou de messages non sollicités : ils peuvent contenir des logiciels malveillants. Ne désactivez jamais une protection de votre appareil sans en comprendre les conséquences.",
+          "Gardez enfin votre appareil et vos applications à jour. À lire : [Pourquoi mettre à jour son téléviseur et ses applications](/blog/mettre-a-jour-tv-et-applications/) et [Protéger sa vie privée sur les appareils connectés](/blog/proteger-vie-privee-appareils-connectes/).",
+        ],
+      },
+      {
+        heading: "Les étapes avec IRON IPTV FRANCE",
+        paragraphs: ["L’installation se prépare dès la commande."],
+        subsections: [
+          {
+            heading: "1. Choisir votre formule",
+            paragraphs: [
+              "Sélectionnez la durée qui vous convient sur la [page Abonnements](/abonnements/). Le bouton « Commander » ouvre WhatsApp avec un message prérempli.",
+            ],
+          },
+          {
+            heading: "2. Indiquer votre appareil",
+            paragraphs: [
+              "Précisez dans la conversation le type et le modèle de l’appareil à utiliser : Smart TV, box, smartphone, tablette ou ordinateur. Les instructions dépendent de ce choix.",
+            ],
+          },
+          {
+            heading: "3. Suivre les instructions reçues",
+            paragraphs: [
+              "Après confirmation de votre commande, vous recevez sur WhatsApp vos informations de connexion et un guide adapté à votre appareil. Suivez-le étape par étape et conservez ces messages : ils vous seront utiles si vous devez reconfigurer l’application.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Code ou informations de connexion ?",
+        paragraphs: [
+          "De nombreuses recherches portent sur un « code IRON IPTV ». Pour configurer l’application compatible, vous utilisez les informations de connexion qui vous sont communiquées sur WhatsApp après la confirmation de votre commande ; les instructions précisent comment les saisir.",
+          "Ces informations sont personnelles : ne les partagez pas et ne les publiez pas. Méfiez-vous des « codes » proposés gratuitement sur Internet : les seules informations à utiliser sont celles reçues dans votre conversation avec nous.",
+        ],
+      },
+      {
+        heading: "En cas de difficulté",
+        paragraphs: [
+          "Commencez par les vérifications simples : redémarrer l’appareil, contrôler la connexion Internet et vérifier que l’application et le système sont à jour. L’article [Améliorer la stabilité du streaming en Wi-Fi](/blog/ameliorer-stabilite-streaming-wifi/) aide à repérer les problèmes de réseau.",
+          "Si le problème persiste, écrivez-nous sur WhatsApp en précisant votre appareil, votre formule et ce qui s’affiche à l’écran. La [FAQ](/faq/) répond aussi aux questions les plus courantes.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "IRON IPTV FRANCE propose-t-il un APK à télécharger ?",
+        answer: "Non. Ce site ne propose aucun fichier APK ni aucune application à télécharger. Le service s’utilise avec une application compatible, et les instructions d’installation et de configuration vous sont envoyées sur WhatsApp.",
+      },
+      {
+        question: "Quelle application faut-il utiliser ?",
+        answer: "Une application compatible avec votre appareil, c’est-à-dire un lecteur multimédia. Indiquez-nous votre modèle sur WhatsApp : la marche à suivre vous est communiquée avec les instructions.",
+      },
+      {
+        question: "Où trouver mon code ou mes informations de connexion ?",
+        answer: "Dans votre conversation WhatsApp avec nous, après la confirmation de votre commande. N’utilisez pas de code trouvé sur Internet.",
+      },
+      {
+        question: "Que faire si l’installation ne fonctionne pas ?",
+        answer: "Vérifiez votre connexion et les mises à jour, puis écrivez-nous sur WhatsApp en décrivant votre appareil et le problème rencontré.",
       },
     ],
   },
