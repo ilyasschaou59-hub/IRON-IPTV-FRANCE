@@ -290,6 +290,8 @@ export const articles = [
   {
     slug: "verifier-droits-service-streaming",
     title: "Vérifier les droits d’un service de streaming avant de s’abonner",
+    // Balise <title> uniquement (le titre complet dépasse 60 caractères) ; H1 et contenu inchangés
+    seoTitle: "Streaming : vérifier les droits avant de s’abonner",
     description:
       "Une liste de vérifications utiles pour évaluer la transparence d’un service et la légitimité des contenus qu’il annonce.",
     category: "Conseils",

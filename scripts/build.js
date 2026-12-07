@@ -1,5 +1,5 @@
 // Générateur statique IRON IPTV FRANCE : `npm run build` → dossier dist/
-import { cp, mkdir, rm, writeFile, access } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile, readFile, access } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -42,6 +42,40 @@ const logoMeta = await sharp(path.join(root, "assets", logoFile)).metadata();
 const logoImg = (extra = "") =>
   `<img class="logo" src="${logoSrc}" alt="${esc(site.logo.alt)}" width="${logoMeta.width}" height="${logoMeta.height}" decoding="async"${extra}>`;
 
+// Minification CSS prudente : supprime commentaires et espaces superflus sans jamais
+// toucher au contenu des chaînes ("…", '…'), donc ni aux url("data:…") ni aux content: "".
+// Les espaces significatifs (combinateur descendant, calc(a + b), « and » des media
+// queries) sont conservés : seuls ceux qui entourent { } ; , > et qui suivent « : » sont retirés.
+function minifyCss(css) {
+  let out = "";
+  for (let i = 0; i < css.length; i++) {
+    const c = css[i];
+    if (c === '"' || c === "'") {
+      const end = css.indexOf(c, i + 1);
+      if (end < 0) throw new Error("minifyCss : chaîne CSS non fermée");
+      out += css.slice(i, end + 1);
+      i = end;
+    } else if (c === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      if (end < 0) throw new Error("minifyCss : commentaire CSS non fermé");
+      i = end + 1;
+    } else if (/\s/.test(c)) {
+      if (!out.endsWith(" ")) out += " ";
+    } else if ("{};,>".includes(c)) {
+      out = out.replace(/ $/, "");
+      if (c === "}" && out.endsWith(";")) out = out.slice(0, -1); // dernier « ; » d’un bloc
+      out += c;
+      while (/\s/.test(css[i + 1] ?? "")) i++;
+    } else if (c === ":") {
+      out += c;
+      while (/\s/.test(css[i + 1] ?? "")) i++;
+    } else {
+      out += c;
+    }
+  }
+  return out.trim() + "\n";
+}
+
 async function writePage(route, html, { sitemap = true, priority = "0.6" } = {}) {
   const file = route === "/404" ? path.join(dist, "404.html") : path.join(dist, route, "index.html");
   await mkdir(path.dirname(file), { recursive: true });
@@ -56,12 +90,25 @@ const heroImages = {
   "/abonnements/": "iron-pricing-hero",
 };
 
-function shell({ title, description, route, body, schema = [], ogImage = "/assets/og/og-default.png", type = "website", fullTitle = false, noindex = false }) {
+// Image Open Graph par défaut : le même texte sert à la générer (buildImages) et à son attribut alt.
+const ogDefault = {
+  title: "Tout votre divertissement, sur tous vos écrans.",
+  kicker: `Abonnements dès ${fmtPrice(Math.min(...plans.map((p) => p.price)))} €`,
+};
+const ogDefaultAlt = `${site.name} : ${ogDefault.title} ${ogDefault.kicker}`;
+
+// Longueur maximale conseillée d’une balise <title> (au-delà, Google la tronque).
+const TITLE_MAX = 60;
+
+function shell({ title, description, route, body, schema = [], ogImage = "/assets/og/og-default.png", ogImageAlt = ogDefaultAlt, type = "website", fullTitle = false, noindex = false }) {
   const hero = heroImages[route];
   const heroPreload = hero
     ? `<link rel="preload" as="image" href="/assets/img/${hero}.webp" type="image/webp" fetchpriority="high">`
     : "";
-  const pageTitle = fullTitle ? title : `${title} | ${site.name}`;
+  // Le suffixe « | IRON IPTV FRANCE » n’est ajouté que s’il tient dans la limite ;
+  // sinon le titre seul est utilisé (le nom du site reste dans og:site_name).
+  const suffixed = `${title} | ${site.name}`;
+  const pageTitle = fullTitle || suffixed.length > TITLE_MAX ? title : suffixed;
   const canonical = abs(route);
   const graph = [organizationSchema(), ...schema];
   return `<!doctype html>
@@ -82,15 +129,16 @@ function shell({ title, description, route, body, schema = [], ogImage = "/asset
   <meta property="og:image" content="${esc(abs(ogImage))}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(ogImageAlt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(pageTitle)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${esc(abs(ogImage))}">
+  <meta name="twitter:image:alt" content="${esc(ogImageAlt)}">
   ${isPlaceholderLogo
     ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
     : '<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">\n  <link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192">'}
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/assets/styles.css" as="style">
   ${heroPreload}
   <link rel="stylesheet" href="/assets/styles.css">
   <script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": graph })}</script>
@@ -131,7 +179,7 @@ function header(route) {
   return `<header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="${esc(site.name)}, retour à l’accueil">
-        ${logoImg(' fetchpriority="high"')}
+        ${logoImg()}
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu"><span></span></button>
       <nav class="site-nav" id="navigation" aria-label="Navigation principale">
@@ -230,7 +278,7 @@ function pricingSection({ heading = true } = {}) {
         <span class="eyebrow">Nos abonnements</span>
         <h2>Choisissez votre <span class="accent">formule</span></h2>
         <p>Quatre durées, le même service. La formule ${bestPlan().label.toLowerCase()} offre le meilleur prix mensuel : ${perMonth(bestPlan())} € par mois.</p>
-      </div>` : ""}
+      </div>` : `<h2 class="sr-only">Choisissez votre formule</h2>`}
       ${pricingCards()}
     </div>
   </section>`;
@@ -369,7 +417,7 @@ function homePage() {
     body,
     schema: [
       { "@type": "WebSite", "@id": `${domain}/#website`, name: site.name, url: `${domain}/`, inLanguage: "fr-FR", publisher: { "@id": `${domain}/#organization` } },
-      faqSchema(faqs.slice(0, 4)),
+      // FAQPage uniquement sur /faq/ (évite le balisage dupliqué des mêmes questions)
     ],
   });
 }
@@ -508,7 +556,7 @@ function blogPage() {
     ${rest.map((a) => articleCard(a)).join("")}
   </div></div></section>`;
   return shell({
-    title: "Blog : streaming, appareils et technologie",
+    title: "Blog : streaming, appareils, technologie",
     description: "Guides en français sur le streaming, les lecteurs multimédias, les Smart TV, le Wi-Fi et la sécurité des appareils connectés.",
     route: "/blog/",
     body,
@@ -536,7 +584,7 @@ function articlePage(article) {
   const sections = article.sections
     .map((s) => `<h2 id="${anchor(s.heading)}">${esc(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}`)
     .join("");
-  const body = `${pageHero(`${esc(article.category)} · ${esc(article.readTime)} de lecture`, esc(article.title), esc(article.description), [["Accueil", "/"], ["Blog", "/blog/"], [article.category, route]])}
+  const body = `${pageHero(`${esc(article.category)} · ${esc(article.readTime)} de lecture`, esc(article.title), esc(article.description), crumbs)}
   <section class="content-section"><div class="container article-layout">
     <article class="article-content">
       <figure class="article-cover"><img src="${coverPath(article)}" width="1200" height="630" alt="Illustration de l’article : ${esc(article.title)}"></figure>
@@ -560,11 +608,12 @@ function articlePage(article) {
     <div class="article-grid">${related.map((r) => articleCard(r, { level: "h3" })).join("")}</div>
   </div></section>`;
   return shell({
-    title: article.title,
+    title: article.seoTitle || article.title,
     description: article.description,
     route,
     type: "article",
     ogImage: `/assets/og/${article.slug}.png`,
+    ogImageAlt: `${article.title} (${article.category}), ${site.name}`,
     body,
     schema: [
       {
@@ -715,7 +764,7 @@ async function buildImages() {
     await writeFile(path.join(dist, `assets/blog/${a.slug}.svg`), coverSvg(a, i), "utf8");
     await sharp(Buffer.from(ogSvg({ title: a.title, kicker: a.category, brand: site.name, index: i }))).png({ compressionLevel: 9, palette: true }).toFile(path.join(dist, `assets/og/${a.slug}.png`));
   }
-  await sharp(Buffer.from(ogSvg({ title: "Tout votre divertissement, sur tous vos écrans.", kicker: `Abonnements dès ${fmtPrice(Math.min(...plans.map((p) => p.price)))} €`, brand: site.name, index: 0 })))
+  await sharp(Buffer.from(ogSvg({ title: ogDefault.title, kicker: ogDefault.kicker, brand: site.name, index: 0 })))
     .png({ compressionLevel: 9, palette: true })
     .toFile(path.join(dist, "assets/og/og-default.png"));
 
@@ -724,13 +773,17 @@ async function buildImages() {
     // (fit: contain, aucune déformation), fond transparent ; fond noir de la marque
     // pour l’icône iOS qui n’accepte pas la transparence.
     const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
+    // Compression PNG sans perte (zlib niveau 9, filtrage adaptatif) : pixels visibles identiques.
+    const pngOpt = { compressionLevel: 9, adaptiveFiltering: true, effort: 10 };
+    // Logo publié dans dist/ : même fichier, ré-encodé sans perte (l’original dans assets/ n’est pas modifié).
+    await sharp(logoFileAbs).png(pngOpt).toFile(path.join(dist, "assets", site.logo.file));
     for (const size of [32, 192]) {
-      await sharp(logoFileAbs).resize(size, size, { fit: "contain", background: transparent }).png().toFile(path.join(dist, `favicon-${size}.png`));
+      await sharp(logoFileAbs).resize(size, size, { fit: "contain", background: transparent }).png(pngOpt).toFile(path.join(dist, `favicon-${size}.png`));
     }
     const inner = await sharp(logoFileAbs).resize(150, 150, { fit: "contain", background: transparent }).png().toBuffer();
     await sharp({ create: { width: 180, height: 180, channels: 4, background: "#050505" } })
       .composite([{ input: inner, gravity: "center" }])
-      .png()
+      .png(pngOpt)
       .toFile(path.join(dist, "apple-touch-icon.png"));
     return;
   }
@@ -754,8 +807,14 @@ function checkConfig() {
 checkConfig();
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-await cp(path.join(root, "assets"), path.join(dist, "assets"), { recursive: true });
+// Le visuel provisoire du logo n’est publié que s’il est réellement utilisé.
+await cp(path.join(root, "assets"), path.join(dist, "assets"), {
+  recursive: true,
+  filter: (src) => isPlaceholderLogo || path.resolve(src) !== path.join(root, "assets", site.logo.fallback),
+});
 await buildImages();
+// CSS publié minifié (la source assets/styles.css reste lisible)
+await writeFile(path.join(dist, "assets/styles.css"), minifyCss(await readFile(path.join(root, "assets/styles.css"), "utf8")), "utf8");
 
 await writePage("/", homePage(), { priority: "1.0" });
 await writePage("/abonnements/", pricingPage(), { priority: "0.9" });

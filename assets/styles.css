@@ -144,7 +144,7 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
   margin-top: calc(var(--header-h) * -1);
   padding-top: calc(var(--header-h) + 70px);
 }
-.hero-bg { position: absolute; inset: 0; z-index: -2; background: url("/assets/img/hero-bg.svg") center / cover no-repeat; }
+.hero-bg { position: absolute; inset: 0; z-index: -2; background: center / cover no-repeat; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 220px; z-index: -1; background: linear-gradient(to bottom, transparent, var(--bg)); }
 .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
 .hero h1 { margin-bottom: 22px; text-wrap: balance; }
@@ -384,26 +384,6 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .contact-card { padding: clamp(28px, 4vw, 44px); border-radius: var(--radius-lg); background: var(--card); color: var(--card-text); border-top: 5px solid var(--green); box-shadow: var(--shadow); }
 .contact-card h2 { font-size: 1.8rem; }
 .contact-card > p { color: var(--card-muted); }
-.form-grid { display: grid; gap: 18px; }
-.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-.form-field { display: grid; gap: 8px; }
-.form-field label { font-weight: 700; font-size: 0.9rem; }
-.form-field input, .form-field textarea, .form-field select {
-  width: 100%; padding: 14px 16px; border-radius: 12px;
-  border: 1.5px solid #dbe3df; background: #f7faf8; color: var(--card-text);
-  font: inherit; font-size: 1rem; transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-.form-field textarea { min-height: 150px; resize: vertical; }
-.form-field input:focus, .form-field textarea:focus, .form-field select:focus { outline: none; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(32, 217, 87, 0.18); }
-.form-field input:disabled, .form-field textarea:disabled, .form-field select:disabled { opacity: 0.6; cursor: not-allowed; }
-.form-consent { font-size: 0.82rem; color: var(--card-muted); margin: 0; }
-.form-consent a { color: var(--green-2); text-decoration: underline; }
-.hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-.form-status { margin: 0; padding: 14px 16px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; }
-.form-status:empty { display: none; }
-.form-status.is-success { background: #e7fbee; color: #0d6b2c; }
-.form-status.is-error { background: #fdecec; color: #9b1c1c; }
-.form-status.is-info { background: #eef4f8; color: #24485c; }
 
 /* ------------------------------------------------------------------- Blog */
 .article-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
@@ -465,6 +445,8 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
 .footer-links a:hover { color: var(--green); transform: translateX(3px); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 60px; padding-top: 26px; border-top: 1px solid var(--line); color: var(--muted-2); font-size: 0.86rem; }
 .footer-bottom p { margin: 0; }
+/* Liens légaux : zone tactile de 44 px de haut sans changer la mise en page (padding compensé par la marge) */
+.footer-bottom a { display: inline-block; padding: 14px 4px; margin: -14px -4px; }
 
 /* ------------------------------------------------------- Floating WhatsApp */
 .wa-float {
@@ -529,7 +511,7 @@ h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
   body { font-size: 16px; }
   /* Mobile : on garde le logo et le titre intégrés à la bannière (partie gauche) lisibles */
   .pricing-hero-bg { aspect-ratio: auto; height: 300px; min-height: 0; background-position: 4% center; }
-  .feature-grid, .steps-grid, .article-grid, .pricing-grid, .form-row { grid-template-columns: 1fr; }
+  .feature-grid, .steps-grid, .article-grid, .pricing-grid { grid-template-columns: 1fr; }
   .pricing-grid { max-width: 400px; }
   .price-card.recommended, .js-enabled .price-card.recommended[data-reveal].is-visible { transform: none; }
   .device-grid { grid-template-columns: repeat(2, 1fr); }

@@ -122,9 +122,43 @@ for (const f of htmlFiles) {
   if (/logo-placeholder|\/favicon\.svg/.test(t)) errors.push(`${rel} : logo ou favicon provisoire encore présent`);
   if (!/rel="icon" href="\/favicon-32\.png"/.test(t) || !t.includes('rel="apple-touch-icon"')) errors.push(`${rel} : favicons du logo officiel absents`);
 }
+// SEO technique : titres, Open Graph, hiérarchie des titres, fils d’Ariane, données structurées
+const sitemap = await readFile(path.join(dist, "sitemap.xml"), "utf8");
+const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+const canonicals = [];
+for (const f of htmlFiles) {
+  const t = await readFile(f, "utf8");
+  const rel = path.relative(dist, f).replace(/\\/g, "/");
+  const title = decode(t.match(/<title>([^<]*)<\/title>/)?.[1] ?? "");
+  if (!title || title.length > 60) errors.push(`${rel} : balise title absente ou trop longue (${title.length} car.)`);
+  if (!/<meta property="og:image:alt" content="[^"]+">/.test(t)) errors.push(`${rel} : og:image:alt absent`);
+  if (!/<meta name="twitter:image:alt" content="[^"]+">/.test(t)) errors.push(`${rel} : twitter:image:alt absent`);
+  if (/rel="preload" href="\/assets\/styles\.css"/.test(t)) errors.push(`${rel} : préchargement CSS redondant`);
+  const levels = [...t.matchAll(/<h([1-6])\b/g)].map((m) => +m[1]);
+  if (levels.filter((l) => l === 1).length !== 1) errors.push(`${rel} : nombre de H1 ≠ 1`);
+  levels.forEach((l, i) => { if (i && l > levels[i - 1] + 1) errors.push(`${rel} : saut de niveau H${levels[i - 1]} → H${l}`); });
+  const graph = [...t.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1])["@graph"]);
+  if (graph.some((n) => n["@type"] === "FAQPage") !== (rel === "faq/index.html")) errors.push(`${rel} : FAQPage doit figurer uniquement sur /faq/`);
+  const crumbLd = graph.find((n) => n["@type"] === "BreadcrumbList");
+  const crumbHtml = t.match(/<nav class="breadcrumb"[\s\S]*?<span aria-current="page">([^<]*)<\/span><\/nav>/)?.[1];
+  if (crumbLd && crumbHtml !== undefined && decode(crumbHtml) !== crumbLd.itemListElement.at(-1).name) errors.push(`${rel} : fil d’Ariane visible ≠ BreadcrumbList (« ${decode(crumbHtml)} »)`);
+  const canonical = t.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+  if (canonical) canonicals.push(canonical);
+  else if (!/<meta name="robots" content="noindex">/.test(t)) errors.push(`${rel} : ni canonical ni noindex`);
+}
+if (sitemapUrls.length !== canonicals.length || sitemapUrls.some((u) => !canonicals.includes(u))) errors.push(`sitemap.xml (${sitemapUrls.length} URL) ≠ pages indexables (${canonicals.length})`);
+
+// Ressources publiées : chaque fichier de dist/assets doit être référencé par une page, le CSS ou une balise meta
+const allText = (await Promise.all([...htmlFiles, ...cssFiles].map((f) => readFile(f, "utf8")))).join("\n");
+for (const f of files.filter((f) => path.relative(dist, f).startsWith("assets"))) {
+  const url = "/" + path.relative(dist, f).replace(/\\/g, "/");
+  if (!allText.includes(url)) errors.push(`${url} : ressource publiée mais jamais utilisée`);
+}
+
 if (placeholderPages) warnings.push(`Logo officiel non utilisé sur ${placeholderPages} page(s) : assets/${site.logo.file} introuvable, visuel provisoire affiché.`);
 
 console.log(`${htmlFiles.length} pages HTML, ${checked} liens/ressources internes vérifiés.`);
+console.log(`SEO : ${canonicals.length} URL indexables = ${sitemapUrls.length} URL du sitemap, titles ≤ 60 car., og/twitter:image:alt, hiérarchie Hn, fils d’Ariane, FAQPage sur /faq/ uniquement.`);
 console.log(`WhatsApp : ${waLinks} liens vérifiés vers +${site.contact.whatsappNumber}, aucun e-mail ni formulaire.`);
 console.log(`Prix : ${plans.map((p) => `${p.label} ${p.price} €`).join(" · ")} · recommandé : ${recommended.join(", ")}`);
 warnings.forEach((w) => console.log(`⚠ ${w}`));

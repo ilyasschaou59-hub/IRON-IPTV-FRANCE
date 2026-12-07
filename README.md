@@ -9,7 +9,8 @@ npm install        # une seule fois
 npm run build      # génère dist/
 npm run serve      # aperçu sur http://localhost:4173
 npm start          # build + aperçu
-npm run check      # après le build : liens internes, prix, bannières hero, logo, liens WhatsApp, absence d’e-mail et de formulaire
+npm run check      # après le build : liens internes, prix, bannières hero, logo, liens WhatsApp, absence d’e-mail et de formulaire,
+                   # SEO (titles ≤ 60 car., og/twitter:image:alt, hiérarchie Hn, fils d’Ariane, sitemap = pages indexables, ressources inutilisées)
 ```
 
 ## Bannières hero
@@ -35,7 +36,8 @@ Après chaque modification : `npm run build`. La compilation liste ce qui reste 
 
 ## Contenu
 
-- Articles du blog et FAQ : `scripts/content.js`
+- Articles du blog et FAQ : `scripts/content.js`. Le suffixe « | IRON IPTV FRANCE » n’est ajouté à la balise title que si elle reste ≤ 60 caractères ; pour un titre d’article trop long, un champ facultatif `seoTitle` fournit une version courte (title uniquement, le H1 ne change pas).
+- Le CSS publié dans `dist/` est minifié automatiquement ; modifiez toujours `assets/styles.css`.
 - Gabarits des pages : `scripts/build.js`
 - Styles : `assets/styles.css`, scripts navigateur : `assets/site.js`
 - Visuels originaux : `assets/img/` ; couvertures et images Open Graph générées automatiquement.
