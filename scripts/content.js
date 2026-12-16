@@ -1,4 +1,4 @@
-import { site, plans } from "../site.config.js";
+import { site, plans, planFeatures } from "../site.config.js";
 
 const b = site.business;
 const list = (items) => items.join(", ").replace(/, ([^,]*)$/, " et $1");
@@ -12,6 +12,10 @@ const cheapestPerMonth = [...plans].sort((x, y) => x.price / x.months - y.price 
 const waDisplay = site.contact.whatsappDisplay || `+${site.contact.whatsappNumber}`;
 // « environ » quand le prix mensuel est arrondi (ex. 70 € / 18 mois ≈ 3,89 €)
 const approx = (p) => ((p.price * 100) % p.months ? "environ " : "");
+// Formule d’un an, sujet de l’article « abonnement-iptv-12-mois » (lue dans site.config.js)
+const plan12 = plans.find((p) => p.months === 12);
+if (!plan12) throw new Error("content.js : l’article « abonnement-iptv-12-mois » suppose une formule de 12 mois dans site.config.js.");
+const featuresText = planFeatures.map((x) => `« ${x} »`).join(", ");
 
 // Les réponses liées aux modalités commerciales s’appuient sur site.config.js :
 // tant qu’une information n’est pas renseignée, la réponse renvoie vers le contact
@@ -398,7 +402,7 @@ export const articles = [
       {
         heading: "Les formules disponibles",
         paragraphs: [
-          "Toutes les formules donnent accès au même service : seule la durée change. Les prix ci-dessous sont ceux affichés sur la [page Abonnements](/abonnements/), d’où vous pouvez commander directement.",
+          "Toutes les formules donnent accès au même service : seule la durée change. Les prix ci-dessous sont ceux affichés sur la [page Abonnements](/abonnements/), d’où vous pouvez commander directement. Si vous hésitez à vous engager pour un an, notre article sur [la formule d’un an et son coût mensuel](/blog/abonnement-iptv-12-mois/) vous aide à décider.",
         ],
         subsections: plans.map((p) => ({
           heading: `${p.months} mois : ${fmtPrice(p.price)} €`,
@@ -633,7 +637,7 @@ export const articles = [
           {
             heading: "Le prix ramené au mois",
             paragraphs: [
-              "Un prix total ne se compare pas directement d’une durée à l’autre. Divisez-le par le nombre de mois pour obtenir un coût mensuel, puis regardez ce qui est inclus pour ce prix. Une formule longue revient souvent moins cher au mois, mais elle vous engage plus longtemps : à vous de trouver le bon équilibre.",
+              "Un prix total ne se compare pas directement d’une durée à l’autre. Divisez-le par le nombre de mois pour obtenir un coût mensuel, puis regardez ce qui est inclus pour ce prix. Une formule longue revient souvent moins cher au mois, mais elle vous engage plus longtemps : à vous de trouver le bon équilibre. Pour un exemple chiffré, voyez [le calcul appliqué à notre formule annuelle](/blog/abonnement-iptv-12-mois/).",
             ],
           },
           {
@@ -852,6 +856,163 @@ export const articles = [
         question: "Comment installer un service IPTV ?",
         answer:
           "Avec une application compatible avec votre appareil, configurée à l’aide des informations fournies par le service. Pour IRON IPTV FRANCE, les instructions d’installation et de configuration vous sont envoyées sur WhatsApp : voir [Application IRON IPTV : comment installer le service](/blog/application-iron-iptv/).",
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Article « abonnement iptv 12 mois » (+ « abonnement iptv 12 mois pas cher »).
+  // Tous les prix, durées et avantages viennent de site.config.js (plans, planFeatures).
+  // Pas de comparaison avec d’autres services, pas de « moins cher du marché ».
+  // ---------------------------------------------------------------------------
+  {
+    slug: "abonnement-iptv-12-mois",
+    autoRelated: false, // n’apparaît pas dans les blocs « Articles similaires » des anciens articles
+    title: "Abonnement IPTV 12 mois : la formule d’un an expliquée",
+    seoTitle: "Abonnement IPTV 12 mois : prix, avantages et conseils",
+    description: `Abonnement IPTV 12 mois à ${fmtPrice(plan12.price)} €, soit ${approx(plan12)}${perMonth(plan12)} € par mois : comparaison avec les autres durées, profils concernés et points à vérifier.`,
+    category: "Guide",
+    readTime: "5 min",
+    published: "2026-12-16",
+    extraLinks: ["guide-iron-iptv-france", "meilleure-iptv-france", "iptv-france"],
+    sections: [
+      {
+        heading: "L’abonnement IPTV 12 mois en bref",
+        paragraphs: [
+          `Chez IRON IPTV FRANCE, la formule ${plan12.months} mois coûte ${fmtPrice(plan12.price)} € pour un an d’accès, soit ${approx(plan12)}${perMonth(plan12)} € par mois.${
+            plan12 === recommendedPlan && plan12 === cheapestPerMonth
+              ? " C’est la formule que nous recommandons, et celle dont le prix mensuel est le plus bas."
+              : plan12 === recommendedPlan
+                ? " C’est la formule que nous recommandons."
+                : plan12 === cheapestPerMonth
+                  ? " C’est la formule dont le prix mensuel est le plus bas."
+                  : ""
+          } Le service est le même quelle que soit la durée choisie : seule la période d’accès change.`,
+          "Cet article est publié par IRON IPTV FRANCE. Les chiffres cités sont ceux de nos formules, affichés sur la [page Abonnements](/abonnements/) : il ne s’agit pas d’un comparatif entre services.",
+        ],
+      },
+      {
+        heading: "Combien coûte un abonnement IPTV 12 mois ?",
+        paragraphs: [`Le prix total de ${fmtPrice(plan12.price)} € se lit mieux une fois ramené au mois et comparé aux autres durées.`],
+        subsections: [
+          {
+            heading: "Le prix ramené au mois",
+            paragraphs: [
+              `Voici le coût mensuel de chaque formule : ${plans
+                .map((p) => `${p.months} mois : ${fmtPrice(p.price)} €, soit ${approx(p)}${perMonth(p)} € par mois`)
+                .join(" ; ")}.`,
+            ],
+          },
+          ...(plans.some((p) => p.months < 12 && 12 % p.months === 0)
+            ? [
+                {
+                  heading: "Comparer avec les formules plus courtes",
+                  paragraphs: [
+                    `Pour couvrir une année entière avec des formules plus courtes, il faudrait souscrire ${plans
+                      .filter((p) => p.months < 12 && 12 % p.months === 0)
+                      .map((p) => {
+                        const total = (12 / p.months) * p.price;
+                        const diff = total - plan12.price;
+                        return `${12 / p.months} fois la formule ${p.months} mois (${fmtPrice(total)} €${diff > 0 ? `, soit ${fmtPrice(diff)} € de plus` : diff < 0 ? `, soit ${fmtPrice(-diff)} € de moins` : ""})`;
+                      })
+                      .join(" ou ")}, contre ${fmtPrice(plan12.price)} € pour la formule ${plan12.months} mois.`,
+                    "Les formules courtes gardent un intérêt : elles engagent moins longtemps et permettent de commencer sans s’engager pour un an.",
+                  ],
+                },
+              ]
+            : []),
+          ...plans
+            .filter((p) => p.months > 12)
+            .map((p) => {
+              const cmp = p.price / p.months - plan12.price / plan12.months;
+              return {
+                heading: `Et la formule ${p.months} mois ?`,
+                paragraphs: [
+                  `La formule ${p.months} mois coûte ${fmtPrice(p.price)} €, soit ${approx(p)}${perMonth(p)} € par mois. Elle couvre une période plus longue, pour un prix mensuel ${
+                    cmp > 0 ? "légèrement plus élevé que" : cmp < 0 ? "plus bas que" : "identique à"
+                  } celui de la formule ${plan12.months} mois.`,
+                ],
+              };
+            }),
+        ],
+      },
+      {
+        heading: "Abonnement IPTV 12 mois pas cher : ce que cela veut dire",
+        paragraphs: ["Beaucoup de recherches associent l’abonnement d’un an à un prix bas. Deux repères aident à y voir clair."],
+        subsections: [
+          {
+            heading: "Comparer le prix mensuel, pas seulement le prix affiché",
+            paragraphs: [
+              `Un prix total plus élevé peut correspondre à un coût mensuel plus faible. C’est le cas ici : la formule ${plan12.months} mois coûte plus cher à l’achat que les formules courtes, mais revient à ${approx(plan12)}${perMonth(plan12)} € par mois.`,
+            ],
+          },
+          {
+            heading: "Un prix bas ne dispense pas de vérifier",
+            paragraphs: [
+              "Quel que soit le service envisagé, un prix attractif ne doit pas faire oublier les vérifications de base : qui fournit l’offre, quelles conditions s’appliquent, quels droits le service détient sur les contenus. Les articles [Vérifier les droits d’un service de streaming avant de s’abonner](/blog/verifier-droits-service-streaming/) et [Meilleure IPTV en France : les critères qui comptent vraiment](/blog/meilleure-iptv-france/) détaillent ces points.",
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Pour qui la formule 12 mois est-elle adaptée ?",
+        paragraphs: ["Le bon choix dépend surtout de votre usage et de la durée sur laquelle vous êtes prêt à vous engager."],
+        subsections: [
+          {
+            heading: "Si vous comptez utiliser le service toute l’année",
+            paragraphs: [`Une seule souscription couvre douze mois, avec le prix mensuel indiqué plus haut : c’est la formule la plus simple si vous savez déjà que vous utiliserez le service dans la durée.`],
+          },
+          {
+            heading: "Si vous préférez commencer plus court",
+            paragraphs: [
+              `La formule ${Math.min(...months)} mois, à ${fmtPrice(plans.find((p) => p.months === Math.min(...months)).price)} €, permet de commencer avec un engagement réduit. Vous pourrez ensuite choisir une durée plus longue si le service vous convient.`,
+            ],
+          },
+        ],
+      },
+      {
+        heading: "Ce que comprend la formule",
+        paragraphs: [
+          `Toutes les formules, dont la formule ${plan12.months} mois, offrent les mêmes avantages, indiqués sur chaque carte de la page Abonnements : ${featuresText}.`,
+          "La compatibilité exacte dépend du modèle de votre appareil et de la version de son système : indiquez-le-nous sur WhatsApp avant de commander. Pour choisir ou préparer votre équipement, consultez [Choisir un appareil de streaming pour le salon](/blog/choisir-appareil-streaming-salon/) et [Débit Internet et qualité vidéo](/blog/debit-internet-qualite-video/).",
+        ],
+      },
+      {
+        heading: "Comment souscrire à la formule 12 mois",
+        paragraphs: [
+          `Sur la [page Abonnements](/abonnements/), le bouton « Commander » de la formule ${plan12.months} mois ouvre WhatsApp avec un message déjà rédigé, qui indique la durée et le prix. La suite de la commande se déroule dans cette conversation, où les modalités vous sont communiquées.`,
+          "Après confirmation de votre commande, vous recevez sur WhatsApp vos informations de connexion et les instructions d’installation adaptées à votre appareil. Le déroulé complet est décrit dans le [guide IRON IPTV FRANCE](/blog/guide-iron-iptv-france/) et dans [Application IRON IPTV : comment installer le service](/blog/application-iron-iptv/).",
+        ],
+      },
+      {
+        heading: "Avant de vous engager pour un an",
+        paragraphs: [
+          "Un engagement de douze mois mérite quelques minutes de vérification : lisez nos [conditions générales de vente](/conditions-generales/), faites confirmer la compatibilité de votre appareil et posez vos questions avant de payer. Pour comprendre le fonctionnement général du service, l’article [IPTV en France : comment ça marche et ce qu’il faut savoir](/blog/iptv-france/) est un bon point de départ.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "Combien coûte l’abonnement IPTV 12 mois chez IRON IPTV FRANCE ?",
+        answer: `${fmtPrice(plan12.price)} € pour ${plan12.months} mois, soit ${approx(plan12)}${perMonth(plan12)} € par mois. Le prix est affiché sur la [page Abonnements](/abonnements/).`,
+      },
+      {
+        question: "La formule 12 mois est-elle la moins chère ?",
+        answer: `${
+          plan12 === cheapestPerMonth ? "Au mois, oui : c’est la formule dont le prix mensuel est le plus bas." : `Au mois, la formule la plus avantageuse est la formule ${cheapestPerMonth.months} mois.`
+        } En prix total, les formules plus courtes coûtent moins cher à l’achat, à partir de ${fmtPrice(Math.min(...plans.map((p) => p.price)))} €, mais couvrent une période plus brève.`,
+      },
+      {
+        question: "Le service est-il différent selon la durée ?",
+        answer: "Non. Toutes les formules donnent accès au même service : seule la durée change.",
+      },
+      {
+        question: "Sur quels appareils utiliser la formule 12 mois ?",
+        answer: `Le service s’utilise sur Smart TV, box Android, smartphone, tablette et ordinateur. Indiquez-nous le modèle de votre appareil sur WhatsApp avant de commander : nous vous confirmons la marche à suivre.`,
+      },
+      {
+        question: "Comment commander la formule 12 mois ?",
+        answer: `Depuis la [page Abonnements](/abonnements/), avec le bouton « Commander » de la formule, ou directement sur WhatsApp au ${waDisplay}. C’est l’unique canal de contact du site.`,
       },
     ],
   },
